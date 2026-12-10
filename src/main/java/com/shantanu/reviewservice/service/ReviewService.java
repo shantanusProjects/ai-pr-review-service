@@ -9,11 +9,14 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class ReviewService {
 
 	private final ChatClient chatClient;
+	private static final Logger log = LoggerFactory.getLogger(ReviewService.class);
 
 	public ReviewService(ChatClient.Builder chatClientBuilder,
 			@Value("classpath:prompts/review-system.txt") Resource systemPrompt) {
@@ -36,9 +39,11 @@ public class ReviewService {
 					.toList());
 		}
 		catch (ReviewFailedException exception) {
+			log.error("Review generation failed", exception);
 			throw exception;
 		}
 		catch (RuntimeException exception) {
+			log.error("Review generation failed", exception);
 			throw new ReviewFailedException("Failed to generate a review", exception);
 		}
 	}
