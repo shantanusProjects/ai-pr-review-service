@@ -1,7 +1,7 @@
 package com.shantanu.reviewservice.controller;
 
 import com.shantanu.reviewservice.dto.ReviewRequest;
-import com.shantanu.reviewservice.dto.ReviewResponse;
+import com.shantanu.reviewservice.model.ReviewResponse;
 import com.shantanu.reviewservice.service.ReviewService;
 
 import jakarta.validation.Valid;
@@ -23,6 +23,6 @@ public class ReviewController {
 
 	@PostMapping("/review")
 	public ReviewResponse review(@Valid @RequestBody ReviewRequest request) {
-		return new ReviewResponse(reviewService.review(request.code()));
+		return this.reviewService.review(request.code());
 	}
 }

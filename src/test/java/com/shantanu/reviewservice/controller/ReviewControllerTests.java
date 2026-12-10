@@ -8,6 +8,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.shantanu.reviewservice.exception.ApiExceptionHandler;
+import com.shantanu.reviewservice.model.Category;
+import com.shantanu.reviewservice.model.FindingResponse;
+import com.shantanu.reviewservice.model.ReviewResponse;
+import com.shantanu.reviewservice.model.Severity;
 import com.shantanu.reviewservice.service.ReviewService;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +19,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.util.List;
 
 class ReviewControllerTests {
 
@@ -31,7 +37,10 @@ class ReviewControllerTests {
 
 	@Test
 	void returnsReviewForValidCode() throws Exception {
-		when(this.reviewService.review("class Example {}")).thenReturn("Looks good.");
+		ReviewResponse response = new ReviewResponse(List.of(
+				new FindingResponse(Severity.HIGH, Category.NULL_POINTER,
+						"Possible null dereference", "Check for null",2)));
+		when(this.reviewService.review("class Example {}")).thenReturn(response);
 
 		this.mockMvc.perform(post("/api/review")
 				.contentType(MediaType.APPLICATION_JSON)
@@ -39,7 +48,7 @@ class ReviewControllerTests {
 						{"code":"class Example {}"}
 						"""))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.review").value("Looks good."));
+				.andExpect(jsonPath("$.findings[0].problem").value("Possible null dereference"));
 
 		verify(this.reviewService).review("class Example {}");
 	}
